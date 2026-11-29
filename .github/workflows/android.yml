@@ -64,3 +64,18 @@ jobs:
           name: Senior FS Roadmap v2.0.${{ github.run_number }}
           body: Download Senior-FS-Roadmap.apk below and open it on your Android phone. It installs over the previous version and keeps your progress.
           files: Senior-FS-Roadmap.apk
+          make_latest: true
+
+      # A fixed release whose download link never changes:
+      # https://github.com/MoamenGo/Data_FullStack_roadmap/releases/download/senior-roadmap-latest/Senior-FS-Roadmap.apk
+      - name: Refresh the permanent "latest" download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete senior-roadmap-latest --cleanup-tag --yes --repo "$GITHUB_REPOSITORY" || true
+          gh release create senior-roadmap-latest Senior-FS-Roadmap.apk \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --latest=false \
+            --title "Senior FS Roadmap - latest APK" \
+            --notes "Always the newest build (v2.0.${{ github.run_number }}). Tap Senior-FS-Roadmap.apk below to download and install on Android."

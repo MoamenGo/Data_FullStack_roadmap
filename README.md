@@ -4,7 +4,9 @@ A personal study tracker for a Senior Full Stack Developer role at Vodafone / VO
 
 ## Install on Android
 
-Open the latest `senior-roadmap-v2.0.x` release on GitHub from your phone, download `Senior-FS-Roadmap.apk`, and open it (allow "Install unknown apps" for your browser once). New builds install over the old one and keep your progress.
+**[⬇ Download the latest APK](https://github.com/MoamenGo/Data_FullStack_roadmap/releases/download/senior-roadmap-latest/Senior-FS-Roadmap.apk)**
+
+Tap the link on your phone, then open the downloaded file (allow "Install unknown apps" for your browser the first time). This link always gets the newest build.
 
 ## How it's built
 

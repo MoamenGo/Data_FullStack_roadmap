@@ -41,10 +41,27 @@ import { getRoadmapData, PHASES, CATEGORIES, JOB_INSIGHTS } from './data.js';
 import { Capacitor } from '@capacitor/core';
 import { App as CapApp } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
+import { InAppBrowser, DefaultWebViewOptions, ToolbarPosition } from '@capacitor/inappbrowser';
 
 const isNative = Capacitor.isNativePlatform();
+// On Android, resources open in the app's own browser screen (toolbar with Close,
+// back/forward and the address). Phone back button steps back through pages, then
+// returns to the roadmap. Falls back to a Chrome tab if that fails.
 const openLink = (e, url) => {
-  if (isNative) { e.preventDefault(); Browser.open({ url }).catch(() => {}); }
+  if (!isNative) return;
+  e.preventDefault();
+  InAppBrowser.openInWebView({
+    url,
+    options: {
+      ...DefaultWebViewOptions,
+      showURL: true,
+      showToolbar: true,
+      showNavigationButtons: true,
+      toolbarPosition: ToolbarPosition.TOP,
+      closeButtonText: 'Close',
+      android: { ...DefaultWebViewOptions.android, hardwareBack: true, allowZoom: true }
+    }
+  }).catch(() => Browser.open({ url }).catch(() => {}));
 };
 const copyText = async (text) => {
   try { await navigator.clipboard.writeText(text); return true; } catch (e) {

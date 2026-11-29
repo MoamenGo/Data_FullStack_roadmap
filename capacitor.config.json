@@ -1,0 +1,6 @@
+{
+  "appId": "com.moamengo.seniorroadmap",
+  "appName": "Senior FS Roadmap",
+  "webDir": "dist",
+  "android": { "backgroundColor": "#020617" }
+}

@@ -1,0 +1,66 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [senior-roadmap-app]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Build web app
+        run: |
+          npm ci
+          ./build.sh
+          npx cap sync android
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Restore signing key from secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > android/app/release.keystore
+            echo "Using your signing key."
+          else
+            echo "::warning::No KEYSTORE_BASE64 secret set. Building with a temporary debug key; future updates will need an uninstall."
+          fi
+
+      - name: Build signed APK
+        working-directory: android
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk ../Senior-FS-Roadmap.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Senior-FS-Roadmap-apk
+          path: Senior-FS-Roadmap.apk
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: senior-roadmap-v2.0.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          name: Senior FS Roadmap v2.0.${{ github.run_number }}
+          body: Download Senior-FS-Roadmap.apk below and open it on your Android phone. It installs over the previous version and keeps your progress.
+          files: Senior-FS-Roadmap.apk

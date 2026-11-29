@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Senior FS Roadmap</string>
+    <string name="title_activity_main">Senior FS Roadmap</string>
+    <string name="package_name">com.moamengo.seniorroadmap</string>
+    <string name="custom_url_scheme">com.moamengo.seniorroadmap</string>
+</resources>
